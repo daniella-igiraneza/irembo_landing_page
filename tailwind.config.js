@@ -3,8 +3,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        iremboBlue: "#00a1df",
-        iremboDark: "#003b5c",
+        iremboBlue: "#0073E6",
+        iremboLightBlue: "#E6F0FF",
+        iremboYellow: "#FFD43B",
+        iremboDark: "#003B5C",
+        iremboGray: "#F5F5F5",
       },
     },
   },

@@ -41,6 +41,6 @@ export default function AuthForm({
           {extraText} <a href={extraLink} className="font-semibold text-blue-700 hover:underline">{extraLinkText}</a>
         </p>
       </div>
-    </div>
+</div>
   );
 }

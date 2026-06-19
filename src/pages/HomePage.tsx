@@ -1,5 +1,6 @@
-// pages/HomePage.tsx
-import React, { useState } from 'react';
+﻿// pages/HomePage.tsx
+import React, { useEffect, useState } from 'react';
+import { useTranslation } from '../i18n';
 import { Link } from 'react-router-dom';
 import { Search, X, Send, Bell, Globe, ArrowUpRight, RotateCcw, Heart, Instagram, Facebook, Linkedin } from 'lucide-react';
 
@@ -7,26 +8,150 @@ const HomePage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [aiChatOpen, setAiChatOpen] = useState(false);
   const [aiMessage, setAiMessage] = useState('');
-  const [currentLanguage, setCurrentLanguage] = useState('Kinyarwanda');
+  const [currentLanguage, setCurrentLanguage] = useState('English');
   const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<{text: string, isUser: boolean}[]>([
-    { text: "Muraho! Ngufashe iki uyu munsi?", isUser: false }
+    { text: "Hello! How can I help you today?", isUser: false }
   ]);
 
-  const suggestedQuestions = [
+  const translations: any = {
+    English: {
+      bannerNew: "New!",
+      bannerText: "The fiscal year 2026/2027 has started. Pay for your family's mutuelle coverage",
+      bannerLink: "here",
+      supportCenter: "Support Center",
+      signUp: "Sign Up",
+      logIn: "Log In",
+      findApplications: "Find Applications",
+      welcome: "Welcome",
+      searchPlaceholder: "Search for services",
+      askAI: "Ask Irembo AI",
+      bazaAI: "BAZA Irembo AI",
+      servicesUpgraded: "Services on the upgraded IremboGov",
+      servicesText: "Experience the upgraded IremboGov! With new features and a smoother experience shaped by your feedback, the journey just keeps getting better—stay tuned for more!",
+      explore: "Explore",
+      family: "Family",
+      divorceServices: "Divorce Services",
+      authentication: "Authentication for an orphan's status",
+      certificateSuccession: "Certificate of Succession",
+      certificateCohabitation: "Certificate of Cohabitation",
+      birthServices: "Birth Services",
+      marriageServices: "Marriage Services",
+      copyright: "© Copyright Irembo 2026 All rights reserved",
+      supportCenterFooter: "Support Center",
+      iremboPlus: "Visit the IremboPlus",
+      termsOfUse: "Terms of Use",
+      systemStatus: "System Status",
+      followUs: "Follow us on"
+    },
+    Kinyarwanda: {
+      bannerNew: "Igishya!",
+      bannerText: "Umwaka wa mituweli 2026/2027 watangiye. Ishyurira umuryango wawe",
+      bannerLink: "hano",
+      supportCenter: "Ahatangirwa ubufasha",
+      signUp: "Iyandikishe",
+      logIn: "Kwinjira",
+      findApplications: "Shaka dosiye",
+      welcome: "Murakaza neza",
+      searchPlaceholder: "Gushakisha serivisi",
+      askAI: "Baza Irembo AI",
+      bazaAI: "BAZA Irembo AI",
+      servicesUpgraded: "Serivisi ziboneka ku rubuga IremboGov rwavuguruwe",
+      servicesText: "Sura urubuga IremboGov rwavuguruwe hashingiwe ku bitekerezo mwaduhaye! Tubafitiye n'ibindi bishya bigamije kuborohereza gusaba serivisi za leta!",
+      explore: "Fungura",
+      family: "Umuryango",
+      divorceServices: "Serivisi z'Ubutane",
+      authentication: "Kwemeza ko umuntu ari imfubyi",
+      certificateSuccession: "Icyemezo cy'izungura",
+      certificateCohabitation: "Icyemezo cy'imibanire y'abashyingiranwe",
+      birthServices: "Serivisi z'amavuko",
+      marriageServices: "Serivisi z'ishyingirwa",
+      copyright: "© Copyright Irembo 2026 Uburenganzira burubahirizwa",
+      supportCenterFooter: "Ahatangirwa ubufasha",
+      iremboPlus: "Sura IremboPlus",
+      termsOfUse: "Amabwiriza ku mikoreshezwe",
+      systemStatus: "Uko sisitemu ihagaze",
+      followUs: "Dukurikire kuri"
+    },
+    Francais: {
+      bannerNew: "Nouveau!",
+      bannerText: "L'année fiscale 2026/2027 a commencé. Payez la couverture mutuelle de votre famille",
+      bannerLink: "ici",
+      supportCenter: "Centre d'Assistance",
+      signUp: "S'inscrire",
+      logIn: "Se Connecter",
+      findApplications: "Chercher les dossiers",
+      welcome: "Bienvenue",
+      searchPlaceholder: "Rechercher les services",
+      askAI: "Demander à Irembo AI",
+      bazaAI: "BAZA Irembo AI",
+      servicesUpgraded: "Services sur l'IremboGov amélioré",
+      servicesText: "Découvrez l'IremboGov amélioré! Avec de nouvelles fonctionnalités et une expérience plus fluide basée sur vos commentaires, le voyage ne fait que s'améliorer!",
+      explore: "Explorer",
+      family: "Famille",
+      divorceServices: "Services de Divorce",
+      authentication: "Authentification pour le statut d'orphelin",
+      certificateSuccession: "Certificat de Succession",
+      certificateCohabitation: "Certificat de Cohabitation",
+      birthServices: "Services de Naissance",
+      marriageServices: "Services de Mariage",
+      copyright: "© Droits d'auteur Irembo 2026 Tous droits réservés",
+      supportCenterFooter: "Centre d'Assistance",
+      iremboPlus: "Visiter IremboPlus",
+      termsOfUse: "Conditions d'utilisation",
+      systemStatus: "État du système",
+      followUs: "Suivez-nous sur"
+    }
+  };
+
+  const t = translations[currentLanguage] || translations['English'];
+
+  // Keep this page in sync with the global language selector if changed elsewhere
+  const { language: globalLanguage } = useTranslation();
+  useEffect(() => {
+    if (globalLanguage && globalLanguage !== currentLanguage) {
+      setCurrentLanguage(globalLanguage as any);
+      // update chat greeting when global language changes
+      const greetings: any = {
+        English: "Hello! How can I help you today?",
+        Kinyarwanda: "Muraho! Ngufashe iki uyu munsi?",
+        Francais: "Bonjour! Comment puis-je vous aider?"
+      };
+      setChatMessages([{ text: greetings[globalLanguage] || greetings['English'], isUser: false }]);
+    }
+  }, [globalLanguage]);
+
+  const suggestedQuestions = currentLanguage === 'Kinyarwanda' ? [
     "Kwishura amande yo mu muhanda",
     "Kureba aho dosiye yanjye igeze",
     "Uko wavugurura viza yanjye",
     "Uko wahindura amazina ku butaka",
     "Utazi aho wahera? Ushobora kubaza..."
+  ] : currentLanguage === 'Francais' ? [
+    "Payer les frais de mutuelle",
+    "Vérifier l'état de mon dossier",
+    "Comment renouveler mon visa",
+    "Comment changer de nom sur mes terres",
+    "Vous ne savez pas? Vous pouvez demander..."
+  ] : [
+    "Pay for mutuelle coverage",
+    "Check my application status",
+    "How to renew my visa",
+    "How to change name on land",
+    "Don't know? You can ask..."
   ];
 
   const handleSendMessage = () => {
     if (!aiMessage.trim()) return;
     setChatMessages(prev => [...prev, { text: aiMessage, isUser: true }]);
     setTimeout(() => {
+      const responses: any = {
+        English: "Thank you for your question. We appreciate your feedback. You can visit our website for services related to your question or speak with our staff.",
+        Kinyarwanda: "Urakoze ikibazo cyawe. Twakwifuriza gukomeza ubwiza. Washobora gusura urubuga rwacu kuri serivisi zirebana n'ikibazo cyawe cyangwa ukavugana n'umukozi wacu.",
+        Francais: "Merci pour votre question. Nous apprécions vos commentaires. Vous pouvez visiter notre site Web pour les services liés à votre question ou parler avec notre personnel."
+      };
       setChatMessages(prev => [...prev, { 
-        text: "Urakoze ikibazo cyawe. Twakwifuriza gukomeza ubwiza. Washobora gusura urubuga rwacu kuri serivisi zirebana n'ikibazo cyawe cyangwa ukavugana n'umukozi wacu.", 
+        text: responses[currentLanguage] || responses['English'], 
         isUser: false 
       }]);
     }, 1000);
@@ -40,9 +165,9 @@ const HomePage = () => {
       <div className="fixed top-0 left-0 right-0 z-40 bg-yellow-400 border-b-4 border-yellow-500 px-4 py-3">
         <div className="max-w-full flex items-center justify-center gap-2 text-sm font-medium text-gray-800">
           <Bell className="w-5 h-5 text-blue-600" />
-          <span>Igishya!</span>
-          <span>Umwaka wa mituweli 2026/2027 watangiye. Ishyurira umuryango wawe</span>
-          <a href="#" className="font-bold underline hover:text-blue-600">hano</a>
+          <span>{t.bannerNew}</span>
+          <span>{t.bannerText}</span>
+          <a href="#" className="font-bold underline hover:text-blue-600">{t.bannerLink}</a>
         </div>
       </div>
 
@@ -59,19 +184,19 @@ const HomePage = () => {
           <div className="flex items-center gap-8 text-sm">
             <Link to="/" className="flex items-center gap-2 hover:text-yellow-300 transition">
               <span>●</span>
-              <span>Ahatangirwa ubufasha</span>
+              <span>{t.supportCenter}</span>
             </Link>
             <Link to="/signup" className="flex items-center gap-2 hover:text-yellow-300 transition">
               <span>👤</span>
-              <span>Iyandikishe</span>
+              <span>{t.signUp}</span>
             </Link>
             <Link to="/signin" className="flex items-center gap-2 hover:text-yellow-300 transition">
               <span>→</span>
-              <span>Kwinjira</span>
+              <span>{t.logIn}</span>
             </Link>
             <div className="flex items-center gap-2 hover:text-yellow-300 transition cursor-pointer">
               <Search className="w-4 h-4" />
-              <span>Shaka dosiye</span>
+              <span>{t.findApplications}</span>
             </div>
           </div>
 
@@ -92,27 +217,30 @@ const HomePage = () => {
                 <button
                   onClick={() => {
                     setCurrentLanguage('English');
+                    setChatMessages([{ text: "Hello! How can I help you today?", isUser: false }]);
                     setLanguageDropdownOpen(false);
                   }}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-100 transition text-sm"
+                  className={`block w-full text-left px-4 py-2 hover:bg-gray-100 transition text-sm ${currentLanguage === 'English' ? 'bg-blue-50 text-blue-600 font-semibold' : ''}`}
                 >
                   English
                 </button>
                 <button
                   onClick={() => {
                     setCurrentLanguage('Francais');
+                    setChatMessages([{ text: "Bonjour! Comment puis-je vous aider?", isUser: false }]);
                     setLanguageDropdownOpen(false);
                   }}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-100 transition text-sm border-t border-gray-200"
+                  className={`block w-full text-left px-4 py-2 hover:bg-gray-100 transition text-sm border-t border-gray-200 ${currentLanguage === 'Francais' ? 'bg-blue-50 text-blue-600 font-semibold' : ''}`}
                 >
                   Francais
                 </button>
                 <button
                   onClick={() => {
                     setCurrentLanguage('Kinyarwanda');
+                    setChatMessages([{ text: "Muraho! Ngufashe iki uyu munsi?", isUser: false }]);
                     setLanguageDropdownOpen(false);
                   }}
-                  className="block w-full text-left px-4 py-2 hover:bg-gray-100 transition text-sm border-t border-gray-200"
+                  className={`block w-full text-left px-4 py-2 hover:bg-gray-100 transition text-sm border-t border-gray-200 ${currentLanguage === 'Kinyarwanda' ? 'bg-blue-50 text-blue-600 font-semibold' : ''}`}
                 >
                   Kinyarwanda
                 </button>
@@ -125,17 +253,17 @@ const HomePage = () => {
       {/* BLUE HERO SECTION */}
       <div className="bg-gradient-to-b from-blue-600 to-blue-500 text-white pt-32 pb-16 px-4 mt-12">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl font-bold mb-12">Murakaza neza</h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-12">{t.welcome}</h1>
           
           {/* Large Search Box */}
           <div className="relative max-w-2xl mx-auto mb-4">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Gushakisha serivisi"
+              placeholder={t.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 text-gray-800 text-lg"
+              className="w-full pl-12 pr-4 py-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-400 text-gray-800 text-base"
             />
           </div>
         </div>
@@ -150,11 +278,13 @@ const HomePage = () => {
             <div className="w-16 h-16 rounded-full bg-blue-600 text-white flex items-center justify-center flex-shrink-0">
               <span className="text-2xl">📧</span>
             </div>
-            <div className="flex-1">
-              <h3 className="font-bold text-gray-800 mb-2">Serivisi ziboneka ku rubuga IremboGov rwavuguruwe</h3>
-              <p className="text-sm text-gray-700 mb-3">Sura urubuga IremboGov rwavuguruwe hashingiwe ku bitekerezo mwaduhaye! Tubafitiye n'ibindi bishya bigamije kuborohereza gusaba serivisi za leta!</p>
-              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium flex items-center gap-2 transition">
-                Fungura
+            <div className="flex-1 flex flex-col justify-between">
+              <div>
+                <h3 className="font-bold text-gray-800 mb-2">{t.servicesUpgraded}</h3>
+                <p className="text-sm text-gray-700 mb-3">{t.servicesText}</p>
+              </div>
+              <button className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium flex items-center gap-2 transition w-fit">
+                {t.explore}
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
@@ -162,19 +292,19 @@ const HomePage = () => {
 
           {/* Umuryango Section */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-800 mb-6">Umuryango</h2>
+            <h2 className="text-2xl font-bold text-gray-800 mb-6">{t.family}</h2>
             <div className="grid grid-cols-3 gap-8">
               <div>
-                <h3 className="font-bold text-gray-800 mb-2">Serivisi z'Ubutane</h3>
-                <p className="text-sm text-gray-600">Kwemeza ko umuntu ari imfubyi</p>
+                <h3 className="font-bold text-gray-800 mb-2">{t.divorceServices}</h3>
+                <p className="text-sm text-gray-600">{t.authentication}</p>
               </div>
               <div>
-                <h3 className="font-bold text-gray-800 mb-2">Icyemezo cy'izungura</h3>
-                <p className="text-sm text-gray-600">Icyemezo cy'imibanire y'abashyingiranwe</p>
+                <h3 className="font-bold text-gray-800 mb-2">{t.certificateSuccession}</h3>
+                <p className="text-sm text-gray-600">{t.certificateCohabitation}</p>
               </div>
               <div>
-                <h3 className="font-bold text-gray-800 mb-2">Serivisi z'amavuko</h3>
-                <p className="text-sm text-gray-600">Serivisi z'ishyingirwa</p>
+                <h3 className="font-bold text-gray-800 mb-2">{t.birthServices}</h3>
+                <p className="text-sm text-gray-600">{t.marriageServices}</p>
               </div>
             </div>
           </div>
@@ -396,75 +526,27 @@ const HomePage = () => {
         </div>
       </main>
 
-      {/* LEFT SIDE FLOATING BUTTON */}
-      <button
-        onClick={() => setAiChatOpen(!aiChatOpen)}
-        className="fixed left-6 bottom-8 z-30 bg-blue-600 hover:bg-blue-700 text-white rounded-full flex items-center justify-center shadow-lg transition-all duration-300 hover:rounded-full hover:px-4 group"
-        style={{
-          width: '64px',
-          height: '64px',
-        }}
-        onMouseEnter={(e) => {
-          const btn = e.currentTarget;
-          btn.style.width = '200px';
-          btn.style.borderRadius = '50px';
-        }}
-        onMouseLeave={(e) => {
-          const btn = e.currentTarget;
-          btn.style.width = '64px';
-          btn.style.borderRadius = '50%';
-        }}
-      >
-        <RotateCcw className="w-6 h-6 flex-shrink-0" />
-        <span className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-sm font-medium whitespace-nowrap">
-          Baza Irembo AI
-        </span>
-      </button>
+         {/* AI WIDGET */}
+      <div className="fixed bottom-6 right-6 z-50">
 
-      {/* AI Chat Modal */}
-      {aiChatOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="relative w-96 bg-white border border-gray-200 rounded-xl shadow-2xl overflow-hidden">
-            <div className="bg-blue-600 text-white p-4">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">BAZA Irembo AI</span>
-                <button onClick={() => setAiChatOpen(false)} className="text-white/80 hover:text-white">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-            
-            <div className="h-96 overflow-y-auto p-4 bg-gray-50 flex flex-col gap-3">
-              {chatMessages.map((msg, idx) => (
-                <div key={idx} className={`flex ${msg.isUser ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] p-3 rounded-lg ${msg.isUser ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-gray-700'}`}>
-                    <p className="text-sm">{msg.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            
-            <div className="p-3 bg-white border-t border-gray-200">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={aiMessage}
-                  onChange={(e) => setAiMessage(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                  placeholder="Andika ikibazo..."
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
-                />
-                <button
-                  onClick={handleSendMessage}
-                  className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition-colors"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+        {!aiChatOpen && (
+          <button
+            onClick={() => setAiChatOpen(true)}
+            className="flex items-center gap-3 bg-blue-600 text-white px-5 py-4 rounded-full shadow-2xl"
+          >
+            <RotateCcw size={20} />
+            <span>{t.askAI}</span>
+          </button>
+        )}
+
+        {aiChatOpen && (
+          <div className="w-[430px] h-[650px] bg-white rounded-3xl shadow-2xl border flex flex-col">
+            Widget Working
           </div>
-        </div>
-      )}
+        )}
+
+      </div>
+
     </div>
   );
 };
